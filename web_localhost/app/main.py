@@ -50,6 +50,16 @@ async def index(request: Request):
     )
 
 
+@app.get("/config", response_class=HTMLResponse)
+async def config_page(request: Request):
+    cfg = load_config()
+    return templates.TemplateResponse(
+        request,
+        "config.html",
+        {"cfg": cfg, "config_file": str(config_path())},
+    )
+
+
 @app.get("/api/health")
 async def health():
     cfg = load_config()

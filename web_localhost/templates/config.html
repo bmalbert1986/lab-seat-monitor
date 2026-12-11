@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Config · Lab Seat Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Configuração</h1>
+    <div class="controls">
+      <a class="btn-link" href="/">← Máquinas</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>OCS Inventory</h2>
+      <div class="kv"><span>Ativo</span><strong>{{ "sim" if cfg.ocs.enabled else "não" }}</strong></div>
+      <div class="kv"><span>URL base</span><strong>{{ cfg.ocs.base_url }}</strong></div>
+      <div class="kv"><span>Usuário</span><strong>{{ cfg.ocs.username or "—" }}</strong></div>
+      <div class="kv"><span>Senha</span><strong>***</strong></div>
+      <p class="hint">Edite em <code>{{ config_file }}</code> (arquivo local, não versionado).</p>
+    </section>
+
+    <section class="panel">
+      <h2>Salas</h2>
+      {% for room in cfg.rooms %}
+      <div class="room-block">
+        <h3>{{ room.name }} <small>({{ room.id }})</small></h3>
+        <pre>{{ room.ips }}</pre>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>Alertas</h2>
+      <div class="kv"><span>Disco baixo</span><strong>&lt; {{ cfg.disk_warn_gb }} GB</strong></div>
+    </section>
+  </main>
+</body>
+</html>

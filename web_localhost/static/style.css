@@ -74,3 +74,22 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
 td.on { color: var(--blue); }
 td.off { color: var(--muted); }
 td.low { color: var(--warn); font-weight: 600; }
+.btn-link {
+  color: var(--blue); text-decoration: none; border: 1px solid var(--line);
+  padding: 6px 12px; border-radius: 6px; background: var(--panel);
+}
+.btn-link:hover { border-color: var(--blue); }
+.kv {
+  display: grid; grid-template-columns: 140px 1fr; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid var(--line);
+}
+.kv span { color: var(--muted); }
+.hint { color: var(--muted); font-size: 12px; margin-top: 12px; }
+.room-block { margin: 12px 0; }
+.room-block h3 { margin: 0 0 6px; font-size: 14px; }
+.room-block small { color: var(--muted); font-weight: 400; }
+.room-block pre {
+  margin: 0; padding: 10px; background: #0a0e17; border-radius: 6px;
+  border: 1px solid var(--line); white-space: pre-wrap; color: var(--text);
+}
+code { background: #0a0e17; padding: 1px 6px; border-radius: 4px; }
