@@ -1,0 +1,9 @@
+﻿Titulos do dashboard Power BI:
+- Cartao: GB na sessao
+- Cartao: Perda media
+- Cartao: Latencia media
+- Grafico: Perda de pacote (%)
+- Tabela: hostname, mac, ip, cpu, ram, sala
+
+Lembrete: salve o arquivo .pbix localmente (Ctrl+S). O .pbix nao e versionado
+neste repositorio.

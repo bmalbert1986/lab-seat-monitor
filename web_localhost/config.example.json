@@ -1,0 +1,18 @@
+{
+  "host": "127.0.0.1",
+  "port": 8787,
+  "disk_warn_gb": 15,
+  "ping": { "timeout_ms": 800, "concurrency": 64 },
+  "ocs": {
+    "enabled": true,
+    "base_url": "http://10.0.0.250/ocsapi/v1",
+    "username": "admin",
+    "password": "change-me",
+    "verify_tls": false,
+    "timeout_s": 8
+  },
+  "rooms": [
+    { "id": "lab-01", "name": "Lab 01", "ips": "10.0.0.1-21" },
+    { "id": "lab-02", "name": "Lab 02", "ips": "10.0.1.1-21" }
+  ]
+}

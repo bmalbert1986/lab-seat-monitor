@@ -1,0 +1,65 @@
+================================================================================
+PROXIMOS PASSOS - Checklist do projeto (portfolio)
+================================================================================
+
+JA ESTA PRONTO
+--------------
+[x] App Flutter Sala Monitor (coleta IP/MAC/GB/perda/latencia)
+[x] Filtro por IPs da sala (ignora VPN)
+[x] Exportacao CSV/JSON para Power BI
+[x] Tutorial completo (Docs\TUTORIAL.txt)
+[x] Dashboard Power BI com titulos:
+      - GB na sessao
+      - Perda media
+      - Latencia media
+      - Perda de pacote (%)
+[x] Painel web localhost (FastAPI + OCS Inventory)
+
+COMO RETOMAR (ordem sugerida)
+-----------------------------
+1) Abrir o projeto em C:\Script\SalaMonitor
+
+2) Rodar a coleta (Flutter):
+   a) flutter pub get && flutter run -d windows
+   b) Engrenagem (Configuracoes):
+      - Nome da sala (ex.: Lab 01)
+      - IPs da sala (um por linha ou faixa: 10.0.0.1-21)
+      - Pasta de exportacao (local ou compartilhada)
+      - "Analisar somente IPs da sala" = ON
+      - "Exportar CSV/JSON" = ON
+   c) Salvar -> Iniciar
+   d) Confirmar que a lista mostra so os IPs cadastrados (Online/Offline)
+
+3) Power BI:
+   - Obter dados -> Texto/CSV -> metricas_powerbi.csv e hosts_rede.csv
+   - Atualizar sempre que o app gravar novos dados
+
+4) Painel web (opcional):
+   - cd web_localhost
+   - copiar config.example.json para C:\SalaMonitor\web_config.json e ajustar
+   - start_localhost.bat  ->  http://127.0.0.1:8787
+
+CONECTAR OS DOIS
+----------------
+  [Sala Monitor] --gera--> CSV --entra--> [Power BI Dashboard]
+  [web_localhost] --ping + OCS--> painel web em tempo real
+
+Varias maquinas: todos os apps apontam para a MESMA pasta compartilhada.
+
+SE ALGO FALTAR
+--------------
+- Sem Power BI:
+  winget install --id Microsoft.PowerBI -e
+- Sem Visual Studio (so para COMPILAR o Flutter):
+  winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+- Rodar o .exe ja compilado NAO precisa de Flutter nem VS.
+
+ONDE ESTA CADA COISA
+--------------------
+lib\                              -> codigo Flutter
+web_localhost\                    -> painel FastAPI + cliente OCS
+Docs\TUTORIAL.txt                 -> tutorial completo
+Docs\PROMPT-CONTINUIDADE.txt      -> prompt para o Cursor
+Docs\PLANO.txt                    -> plano e roadmap
+Docs\PROXIMOS-PASSOS.txt          -> este checklist
+================================================================================

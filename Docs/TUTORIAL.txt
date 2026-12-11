@@ -1,0 +1,406 @@
+================================================================================
+TUTORIAL COMPLETO — Sala Monitor → Power BI
+================================================================================
+
+Este guia cobre tudo: instalar, coletar dados, cadastrar IPs da sala,
+entender os arquivos e montar o dashboard no Power BI.
+
+--------------------------------------------------------------------------------
+VISÃO GERAL (como funciona)
+--------------------------------------------------------------------------------
+
+  [PC da sala] → App Sala Monitor → arquivos CSV/JSON → Power BI
+                       |
+                       +-- (opcional) Push ao vivo → Power BI Service
+
+O Power BI NÃO coleta a rede sozinho. O app faz a coleta e gera os dados;
+o Power BI só lê e desenha os gráficos.
+
+
+================================================================================
+PARTE 1 — PRÉ-REQUISITOS (uma vez)
+================================================================================
+
+1.1 Ferramentas
+---------------
+- Windows 10/11
+- Flutter instalado (flutter doctor sem erros no Visual Studio)
+- Visual Studio Build Tools 2022 com "Desenvolvimento para desktop com C++"
+- Power BI Desktop (para o relatório)
+
+1.2 Conferir o Flutter
+----------------------
+Abra o PowerShell e digite:
+
+  flutter doctor
+
+Precisa aparecer OK em:
+- Flutter
+- Visual Studio - develop Windows apps
+- Windows
+
+Se faltar Visual Studio, instale:
+
+  winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+
+
+================================================================================
+PARTE 2 — ABRIR O APP E COMEÇAR A COLETAR
+================================================================================
+
+2.1 Rodar em modo desenvolvimento
+---------------------------------
+  cd C:\Script\SalaMonitor
+  flutter run -d windows
+
+2.2 Ou gerar o executável (melhor para a sala)
+----------------------------------------------
+  cd C:\Script\SalaMonitor
+  flutter build windows --release
+
+O app fica em:
+
+  C:\Script\SalaMonitor\build\windows\x64\runner\Release\sala_monitor.exe
+
+Copie a pasta Release inteira para cada PC (ou para um pen drive).
+
+2.3 Iniciar a coleta
+--------------------
+1. Abra o Sala Monitor
+2. Clique em Iniciar
+3. Aguarde a primeira coleta (alguns segundos)
+4. Você deve ver:
+   - cartões (máquinas ativas, GB, perda %, latência)
+   - gráficos começando a preencher
+   - lista de hosts com IP/MAC
+   - no rodapé: pasta de exportação
+
+Pronto: a coleta já está acontecendo.
+
+Na primeira medição, o GB do intervalo pode sair 0 (ainda não há comparação).
+A partir da 2ª coleta, o delta de GB aparece.
+
+
+================================================================================
+PARTE 3 — CONFIGURAR A COLETA (importante)
+================================================================================
+
+Clique no ícone de engrenagem (Configurações).
+
+Campo                              | O que fazer                         | Sugestão
+-----------------------------------|-------------------------------------|------------------
+Nome da sala                       | Identifica de onde veio o dado      | Sala 01
+IPs das máquinas desta sala        | Lista só os PCs da sala             | veja abaixo
+Intervalo (segundos)               | De quanto em quanto coleta          | 30
+Alvo do ping                       | Ping local deste PC (opcional)      | vazio = gateway
+Pasta de exportação                | Onde grava CSV/JSON                 | veja Parte 4
+URL Push Power BI                  | Só se for streaming ao vivo         | Parte 8
+Exportar CSV/JSON                  | Ligado                              | ON
+Analisar somente IPs da sala       | Ignora VPN/outros                   | ON
+Enviar para Power BI (Push)        | Streaming                           | OFF no início
+
+Cadastrar IPs da sala (obrigatório para a lista)
+------------------------------------------------
+No campo "IPs das máquinas desta sala", coloque um por linha:
+
+  10.0.0.10
+  10.0.0.11
+  10.0.0.12
+  10.0.0.13-30
+
+Formatos aceitos:
+- IP único: 10.0.0.22
+- Faixa no último octeto: 10.0.0.10-40
+- Faixa completa: 10.0.0.10-10.0.0.40
+
+O app NÃO lista mais tudo da ARP (VPN, impressoras, etc.).
+Ele faz ping SOMENTE nesses IPs e mostra online/offline, MAC, latência e perda.
+
+Clique em Salvar.
+
+Dicas de intervalo
+------------------
+- 15–30 s → monitoramento quase ao vivo
+- 60 s    → menos carga, bom o suficiente para aula
+- Mínimo aceito pelo app: 10 s
+
+
+================================================================================
+PARTE 4 — ONDE OS DADOS SÃO SALVOS
+================================================================================
+
+Pasta padrão
+------------
+Se você NÃO configurar pasta:
+
+  C:\Users\<SEU_USUARIO>\Documents\SalaMonitor
+
+Arquivos gerados
+----------------
+metricas_powerbi.csv   → Principal — histórico da máquina (use no Power BI)
+hosts_rede.csv         → Inventário da sala (IP, MAC, hostname, latência)
+ultimo_snapshot.json   → Último estado completo (debug / integração)
+
+O rodapé do app mostra o caminho exato.
+
+Conferir se está coletando
+--------------------------
+1. Deixe o app rodando 1–2 minutos
+2. Abra a pasta no Explorer
+3. Abra metricas_powerbi.csv no Bloco de Notas ou Excel
+4. Deve ter cabeçalho + várias linhas
+
+Se o arquivo não aparece:
+- Confirme que Exportar CSV/JSON está ligado
+- Clique em Iniciar
+- Veja se há mensagem de erro vermelha no app
+
+
+================================================================================
+PARTE 5 — O QUE CADA DADO SIGNIFICA
+================================================================================
+
+Em metricas_powerbi.csv
+-----------------------
+timestamp          → Data/hora da coleta
+hostname           → Nome do computador
+username           → Usuário logado no Windows
+ip                 → IP IPv4 principal
+mac                → Endereço MAC do adaptador
+adapter_name       → Nome do adaptador (Ethernet/Wi-Fi)
+online             → 1 = coletando com sucesso
+bytes_received     → Bytes totais recebidos do adaptador
+bytes_sent         → Bytes totais enviados do adaptador
+gb_received_delta  → GB recebidos neste intervalo
+gb_sent_delta      → GB enviados neste intervalo
+gb_total_delta     → Soma dos dois deltas
+ping_target        → IP que foi pingado (métrica local)
+ping_loss_pct      → % de perda de pacote (local)
+ping_latency_ms    → Latência média em ms (local)
+cpu_pct            → Uso de CPU %
+ram_pct            → Uso de RAM %
+disk_pct           → Uso do disco C: %
+uptime_hours       → Horas ligado
+link_speed_mbps    → Velocidade do link
+sala               → Nome da sala configurada
+
+Em hosts_rede.csv
+-----------------
+ip          → IP cadastrado da sala
+mac         → MAC do host (quando disponível)
+hostname    → Nome (quando o DNS resolve)
+state       → Reachable (online) ou Offline
+last_seen   → Quando foi verificado
+online      → 1 se respondeu ao ping
+latency_ms  → Latência do ping
+loss_pct    → Perda de pacote daquele IP
+
+Observação: a lista mostra SOMENTE os IPs cadastrados da sala.
+VPN, gateway e outros dispositivos fora da lista não aparecem.
+
+
+================================================================================
+PARTE 6 — MONTAR O RELATÓRIO NO POWER BI DESKTOP
+================================================================================
+
+6.1 Importar o CSV principal
+----------------------------
+1. Abra o Power BI Desktop
+2. Obter dados → Texto/CSV
+3. Selecione: ...\SalaMonitor\metricas_powerbi.csv
+4. Em Transformar dados (recomendado):
+   - Tipo de timestamp → Data/Hora
+   - Tipos numéricos: ping_loss_pct, ping_latency_ms, gb_total_delta,
+     cpu_pct, ram_pct, disk_pct
+5. Fechar e aplicar
+
+6.2 (Opcional) Importar hosts
+-----------------------------
+Repita com hosts_rede.csv se quiser uma tabela de inventário.
+
+6.3 Visuais sugeridos (dashboard da sala)
+-----------------------------------------
+1. Cartão — Máquinas distintas
+   - Campo: hostname (contagem distinta)
+   - Ou use hosts_rede com filtro online = 1
+
+2. Cartão — GB no período
+   - Soma de gb_total_delta
+
+3. Cartão — Perda média
+   - Média de ping_loss_pct
+
+4. Gráfico de linhas — Perda de pacote
+   - Eixo X: timestamp
+   - Eixo Y: ping_loss_pct
+   - Legenda: hostname (se tiver várias máquinas)
+
+5. Gráfico de linhas — Latência
+   - X: timestamp
+   - Y: ping_latency_ms
+
+6. Tabela — Identidade das máquinas
+   - Colunas: hostname, ip, mac, username, sala, cpu_pct, ram_pct
+
+7. Gráfico de colunas — Uso de recurso
+   - Eixo: hostname
+   - Valores: média de cpu_pct e ram_pct
+
+6.4 Atualizar os dados no Power BI
+----------------------------------
+Enquanto o app grava o CSV:
+1. No Power BI: Atualizar (ícone de setas)
+2. Ou configure atualização automática no Power BI Service
+   (precisa OneDrive/SharePoint ou gateway)
+
+Para aula local: app coletando → clicar Atualizar no Power BI.
+
+
+================================================================================
+PARTE 7 — VÁRIAS MÁQUINAS NA MESMA SALA
+================================================================================
+
+Objetivo: todos os PCs alimentarem o mesmo CSV.
+
+Opção A — Pasta compartilhada (recomendada)
+-------------------------------------------
+1. Crie uma pasta numa máquina/servidor, exemplo:
+   \\SERVIDOR\Dados\SalaMonitor
+2. Dê permissão de modificação aos PCs da sala
+3. Em cada PC, no app:
+   - Pasta de exportação = \\SERVIDOR\Dados\SalaMonitor
+   - Nome da sala = o mesmo (ex.: Sala 01)
+   - IPs da sala = a lista dessa sala
+4. Inicie o monitor em todos
+5. No Power BI, aponte para o CSV dessa pasta
+
+Cada PC acrescenta linhas com seu hostname / ip / mac.
+
+Opção B — Uma máquina "mestre"
+------------------------------
+- Só um PC roda o app
+- Ele faz ping nos IPs cadastrados da sala
+- Mais simples, mas NÃO traz CPU/RAM/GB de cada máquina remota
+
+Para o cenário completo (GB + ping + saúde por PC), use a Opção A.
+
+
+================================================================================
+PARTE 8 — STREAMING AO VIVO NO POWER BI (opcional)
+================================================================================
+
+Use quando quiser painel atualizando em segundos, sem depender de atualizar CSV.
+
+8.1 Criar Streaming Dataset
+---------------------------
+1. Acesse https://app.powerbi.com
+2. + Criar → Streaming dataset → API → Avançar
+3. Nome: SalaMonitor
+4. Crie os campos (tipos):
+
+   timestamp           DateTime
+   hostname            Text
+   username            Text
+   ip                  Text
+   mac                 Text
+   adapter_name        Text
+   online              Number
+   bytes_received      Number
+   bytes_sent          Number
+   gb_received_delta   Number
+   gb_sent_delta       Number
+   gb_total_delta      Number
+   ping_target         Text
+   ping_loss_pct       Number
+   ping_latency_ms     Number
+   cpu_pct             Number
+   ram_pct             Number
+   disk_pct            Number
+   uptime_hours        Number
+   link_speed_mbps     Number
+   sala                Text
+
+5. Ative Análise histórica (se quiser histórico)
+6. Criar
+7. Copie a Push URL
+
+8.2 Colar no app
+----------------
+1. Configurações → cole a Push URL
+2. Ative Enviar para Power BI (Push)
+3. Salvar → Iniciar
+
+8.3 Dashboard no Service
+------------------------
+1. No Power BI Service, crie um dashboard
+2. Adicione tiles do streaming dataset
+3. Abra em tela cheia na TV da sala
+
+
+================================================================================
+PARTE 9 — CHECKLIST RÁPIDO (faça nesta ordem)
+================================================================================
+
+[ ] flutter doctor OK (com Visual Studio)
+[ ] Abrir o app (flutter run -d windows ou o .exe)
+[ ] Configurar sala + IPs das máquinas + intervalo 30
+[ ] Ligar exportação CSV e "Analisar somente IPs da sala"
+[ ] Clicar Iniciar
+[ ] Confirmar que a lista mostra só esses IPs (online/offline)
+[ ] Confirmar arquivos em Documentos\SalaMonitor (ou pasta compartilhada)
+[ ] Abrir metricas_powerbi.csv e ver linhas novas
+[ ] Power BI Desktop → importar CSV
+[ ] Criar cartões + gráfico de perda de pacote
+[ ] (Sala inteira) apontar todos os PCs para a mesma pasta
+[ ] (Opcional) configurar Push URL
+
+
+================================================================================
+PARTE 10 — PROBLEMAS COMUNS
+================================================================================
+
+"Unable to find suitable Visual Studio toolchain"
+-------------------------------------------------
+Instale o Build Tools com C++ (Parte 1). Depois:
+
+  flutter doctor
+  flutter run -d windows
+
+App abre, mas CSV não aparece
+-----------------------------
+- Exportação automática ligada?
+- Clicou em Iniciar?
+- Pasta de exportação existe e tem permissão de escrita?
+- Olhe a mensagem de erro no topo do app
+
+GB sempre zero
+--------------
+Normal na 1ª coleta. Espere 2–3 intervalos.
+
+Poucos hosts / hosts estranhos na lista
+---------------------------------------
+Cadastre explicitamente os IPs da sala em Configurações.
+O app não usa mais a tabela ARP completa.
+
+Power BI não atualiza sozinho
+-----------------------------
+No Desktop, clique Atualizar.
+CSV em pasta local não "empurra" sozinho para o Desktop;
+o Push (Parte 8) é o caminho quase em tempo real.
+
+Firewall / antivírus bloqueando
+-------------------------------
+Permita o sala_monitor.exe e o PowerShell local.
+O app usa PowerShell só nesta máquina para ler adaptador/ping/CPU.
+
+
+================================================================================
+RESUMO EM 4 FRASES
+================================================================================
+
+1. O Sala Monitor coleta sozinho quando você clica Iniciar.
+2. Os dados vão para CSV/JSON na pasta configurada.
+3. O Power BI importa o metricas_powerbi.csv e monta os gráficos.
+4. Para a sala inteira, todos os PCs gravam na mesma pasta compartilhada.
+
+Arquivo: Docs\TUTORIAL.txt

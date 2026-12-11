@@ -1,0 +1,39 @@
+================================================================================
+PLANO DO PROJETO - Lab Seat Monitor (portfolio)
+================================================================================
+
+Objetivo
+--------
+Monitorar um laboratorio academico generico: quais PCs estao online, qual o
+estado do disco e o inventario de software/hardware, em um painel local.
+
+Fase 1 - Coleta (concluida)
+---------------------------
+- App Flutter Windows: ping, MAC, CPU, RAM, disco, trafego
+- Exporta CSV/JSON para Power BI
+
+Fase 2 - Painel web local (concluida)
+-------------------------------------
+- FastAPI em 127.0.0.1:8787
+- Ping paralelo nos IPs das salas (ex.: 10.0.0.1-21)
+- Cruzamento com API REST do OCS Inventory (/ocsapi/v1)
+- Alerta de disco livre abaixo de 15 GB
+
+Fase 3 - Portfolio (em andamento)
+---------------------------------
+- Remover qualquer referencia institucional (nomes, logos, faixas reais de IP)
+- README neutro e .gitignore para Flutter + Python
+- Publicar em repositorio Git pessoal
+
+Fase 4 - Ideias futuras
+-----------------------
+- Historico em SQLite
+- Mapa das salas (planta generica azul/preto)
+- Autenticacao simples no painel
+- Exportar relatorios PDF
+
+Principios
+----------
+- Dados de exemplo sempre ficticios (faixa privada 10.0.0.x)
+- Credenciais fora do repositorio (web_config.json no .gitignore)
+================================================================================

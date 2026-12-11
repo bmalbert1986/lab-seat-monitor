@@ -1,0 +1,45 @@
+Lab Seat Monitor - painel web local (projeto de portfolio)
+===========================================================
+
+O que e
+-------
+Painel em http://127.0.0.1:8787 para um laboratorio academico generico:
+- ping paralelo nas faixas de IP de cada sala
+- cruzamento com o inventario do OCS Inventory (API REST /ocsapi/v1)
+- alerta de disco livre abaixo de 15 GB
+- mapa simples da sala (azul/preto)
+
+Como subir
+----------
+1. Python 3.12+ instalado e no PATH
+2. Dê dois cliques em start_localhost.bat
+   (cria .venv, instala requirements.txt e abre o navegador)
+
+Configuracao
+------------
+Arquivo: C:\SalaMonitor\web_config.json (criado na primeira execucao).
+Use config.example.json como modelo. Campos principais:
+- rooms[].ips  : "10.0.0.1-21", "10.0.0.5", "10.0.0.1-10.0.0.21"
+- ocs.base_url / username / password
+- disk_warn_gb : limite de alerta (padrao 15)
+
+Para usar outro caminho: defina a variavel SALAMONITOR_CONFIG.
+NUNCA versione o web_config.json (contem senha).
+
+Sem OCS?
+--------
+Defina "ocs": { "enabled": false } e o painel mostra so o ping.
+
+API
+---
+GET /api/health            status do app e do OCS
+GET /api/config            config sem senha
+GET /api/salas             salas configuradas
+GET /api/ocs/computers     inventario OCS normalizado
+GET /api/sala/{id}/scan    ping + cruzamento OCS
+
+Observacao
+----------
+Os IPs de exemplo (10.0.0.x) sao ficticios. O parser do OCS e tolerante, mas
+o formato de resposta pode variar conforme a versao da API; ajuste
+app/ocs_client.py se necessario.

@@ -1,0 +1,50 @@
+================================================================================
+PROMPT DE CONTINUIDADE - Sala Monitor + Power BI (projeto de portfolio)
+Cole este texto no Cursor para retomar o trabalho.
+================================================================================
+
+Contexto
+--------
+Projeto Flutter Windows "SalaMonitor" + dashboard Power BI para um laboratorio
+academico generico (campus lab). Projeto de portfolio, sem vinculo institucional.
+
+Pastas (ajuste para o seu ambiente):
+- Dev local:      C:\Script\SalaMonitor
+- Backup externo: pen drive ou nuvem pessoal (opcional)
+- Web (localhost): web_localhost\  (FastAPI + OCS Inventory)
+
+O que JA FOI FEITO
+------------------
+1) App Windows funcional
+   - Coleta: hostname, usuario, IP, MAC, GB, perda, latencia, CPU, RAM, disco, uptime
+   - Filtra SOMENTE IPs cadastrados da sala (nao lista VPN/ARP geral)
+   - Exporta metricas_powerbi.csv, hosts_rede.csv, ultimo_snapshot.json
+2) Tutorial em Docs\TUTORIAL.txt
+3) Power BI: dashboard com titulos "GB na sessao", "Perda media",
+   "Latencia media", "Perda de pacote (%)"
+4) Painel web local (web_localhost) com ping paralelo + OCS Inventory
+
+Proximos passos
+---------------
+1. Cadastrar IPs de exemplo ou reais da sala (ex.: 10.0.0.1-21)
+2. Rodar o app e validar o CSV
+3. Conectar o CSV ao Power BI e atualizar o dashboard
+4. Opcional: subir o painel web (web_localhost\start_localhost.bat)
+
+Pedidos ao agente Cursor
+------------------------
+Continue a partir deste progresso. Responda em portugues.
+Prioridades:
+1) Validar coleta/CSV
+2) Nao quebrar o filtro por IPs da sala
+3) Manter o projeto neutro (sem logos/nomes de instituicoes)
+4) Manter docs e codigo sincronizados
+
+Arquivos-chave
+--------------
+- lib\                       (codigo Flutter)
+- web_localhost\             (painel FastAPI)
+- Docs\TUTORIAL.txt
+- Docs\PROXIMOS-PASSOS.txt
+- Docs\PLANO.txt
+================================================================================

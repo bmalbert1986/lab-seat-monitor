@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Seat Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body data-disk-warn="{{ disk_warn_gb }}">
+  <header class="topbar">
+    <h1>Lab Seat Monitor</h1>
+    <div class="controls">
+      <select id="room">
+        {% for room in rooms %}
+        <option value="{{ room.id }}">{{ room.name }}</option>
+        {% endfor %}
+      </select>
+      <button id="refresh" type="button">Varrer agora</button>
+      <label class="auto"><input type="checkbox" id="auto"> auto (30 s)</label>
+      <span id="ocs-status" class="pill">OCS: ...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card"><span>Total</span><strong id="c-total">-</strong></div>
+      <div class="card ok"><span>Online</span><strong id="c-online">-</strong></div>
+      <div class="card off"><span>Offline</span><strong id="c-offline">-</strong></div>
+      <div class="card warn"><span>Disco &lt; {{ disk_warn_gb }} GB</span><strong id="c-low">-</strong></div>
+    </section>
+
+    <div id="error" class="error" hidden></div>
+
+    <section class="panel">
+      <h2>Mapa da sala</h2>
+      <svg id="plant" viewBox="0 0 600 260" role="img" aria-label="Planta genérica da sala"></svg>
+      <p class="legend">
+        <i class="dot on"></i> online
+        <i class="dot off"></i> offline
+        <i class="ring"></i> disco baixo
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Máquinas</h2>
+      <table>
+        <thead>
+          <tr><th>IP</th><th>Status</th><th>Latência</th><th>Hostname (OCS)</th><th>SO</th><th>GB livres</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', path='app.js') }}"></script>
+</body>
+</html>
